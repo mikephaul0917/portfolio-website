@@ -85,6 +85,22 @@ const projects = [
         images: ['projects/sg1.png', 'projects/sg2.png', 'projects/sg3.png', 'projects/sg4.png', 'projects/sg5.png', 'projects/sg6.png', 'projects/sg7.png', 'projects/sg8.png'], // Add more images here to enable the carousel
     },
     {
+        title: 'Symptom-Based Diagnosis System',
+        description: 'A Java desktop application that helps users identify potential medical conditions from their reported symptoms. It opens with a splash screen, then lets users register with their name and age for personalized results. The main interface offers three features: home remedies and prevention tips based on symptoms, a medicine list that can be sorted alphabetically or in reverse, and a medicine search by name that also shows the medicine image. Built with Java Swing, event-driven listeners, and input validation, with a sizable dataset behind it. 🩺',
+        techStack: ['Java', 'Java Swing', 'Eclipse IDE'],
+        githubUrl: 'https://github.com/mikephaul0917/SYMPTOM-BASED-DIAGNOSIS-SYSTEM.git', // replace with your repo link, e.g. 'https://github.com/mikephaul0917/Symptom-Based-Diagnosis-System.git'
+        liveUrl: '#',   // desktop app, so no live demo
+        icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
+        images: [
+            'projects/java1.png', // splash screen
+            'projects/java2.png', // sign up
+            'projects/java3.png', // home
+            'projects/java4.png', // recommendations
+            'projects/java5.png', // display medicines
+            'projects/java6.png', // search medicine + image popup
+        ],
+    },
+    {
         title: 'Weather Analysis Dashboard',
         description: 'A data visualization dashboard built using Power BI and a Weather REST API that analyzes real-time and historical weather data. The dashboard presents insights such as temperature trends, precipitation patterns, and weather conditions through interactive charts and reports, helping users easily understand and explore weather patterns. 🌦️📊',
         techStack: ['Power BI', 'Weather REST API'],
