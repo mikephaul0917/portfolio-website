@@ -178,7 +178,7 @@ This is an auto-generated email from your portfolio website.`;
 
                 {/* Form */}
                 <div style={{ position: 'relative', marginLeft: '0.25rem' }}>
-                    <div style={{ position: 'absolute', inset: '-4px', background: 'linear-gradient(to right, rgba(20,184,166,0.15), rgba(59,130,246,0.15))', borderRadius: '1rem', filter: 'blur(4px)', opacity: 0.4 }}></div>
+                    <div style={{ position: 'absolute', inset: '-4px', background: 'linear-gradient(to right, rgba(234,179,8,0.15), rgba(250,204,21,0.15))', borderRadius: '1rem', filter: 'blur(4px)', opacity: 0.4 }}></div>
                     <div style={{ position: 'relative', borderLeft: '6px solid #eab308', background: 'rgba(255,255,255,0.88)', padding: 'clamp(1.25rem, 4vw, 2.5rem)', borderRadius: '0 1rem 1rem 0', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2rem' }}>
@@ -265,7 +265,7 @@ This is an auto-generated email from your portfolio website.`;
                                     fontSize: 'clamp(0.9rem, 2vw, 1.1rem)',
                                     borderRadius: '0.75rem',
                                     border: 'none',
-                                    boxShadow: sending ? 'none' : '0 4px 14px rgba(20,184,166,0.35)',
+                                    boxShadow: sending ? 'none' : '0 4px 14px rgba(234,179,8,0.35)',
                                     cursor: sending ? 'not-allowed' : 'pointer',
                                     transition: 'background 0.2s, transform 0.2s'
                                 }}
