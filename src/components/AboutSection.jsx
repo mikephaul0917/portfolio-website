@@ -84,7 +84,7 @@ export default function AboutSection() {
                             <span>Hiring? Let's build something great together.</span>
                         </div>
                         <a
-                            href="/resume_banderada.pdf"
+                            href="/resume_banderada_2026.pdf"
                             download="Mike_Phaul_CV.pdf"
                             style={{
                                 display: 'inline-flex',
