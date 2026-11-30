@@ -17,7 +17,18 @@ const navItems = sections.filter((s) => s.icon); // exclude hero from nav
 
 export default function MobileLayout() {
     const [activeSection, setActiveSection] = useState('hero');
+    const [showTip, setShowTip] = useState(false);
     const sectionRefs = useRef({});
+
+    /* ── Desktop tip note: show after 1s, auto-hide after 8s ── */
+    useEffect(() => {
+        const show = setTimeout(() => setShowTip(true), 1000);
+        const hide = setTimeout(() => setShowTip(false), 8000);
+        return () => {
+            clearTimeout(show);
+            clearTimeout(hide);
+        };
+    }, []);
 
     /* ── Intersection Observer to track which section is in view ── */
     useEffect(() => {
@@ -49,6 +60,25 @@ export default function MobileLayout() {
 
     return (
         <div className="mobile-layout">
+            {/* ═══ DESKTOP TIP NOTE ═══ */}
+            {showTip && (
+                <div className="tip-overlay" onClick={() => setShowTip(false)}>
+                    <div
+                        className="tip-note"
+                        role="dialog"
+                        aria-label="Desktop recommendation"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <img
+                            src="/pleading_face_animated.png"
+                            alt=""
+                            className="tip-note-img"
+                        />
+                        <span className="tip-note-message">Please view this on desktop. My animations are begging you</span>
+                    </div>
+                </div>
+            )}
+
             {/* ═══ HERO SECTION ═══ */}
             <section id="hero" ref={setRef('hero')} className="mobile-hero">
                 {/* Profile Photo */}
@@ -77,8 +107,6 @@ export default function MobileLayout() {
                         Computer Science Graduate — Seeking Entry-Level Opportunities
                     </p>
                 </div>
-
-
             </section>
 
             {/* ═══ CONTENT CARDS ═══ */}
