@@ -170,7 +170,7 @@ This is an auto-generated email from your portfolio website.`;
                                 borderRadius: '1rem',
                                 transition: 'all 0.2s'
                             }}>
-                                {copied ? '✓ Copied!' : '📋 Copy'}
+                                {copied ? '✓ Copied!' : 'Copy'}
                             </span>
                         </div>
                     </div>
@@ -183,7 +183,7 @@ This is an auto-generated email from your portfolio website.`;
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2rem' }}>
                             <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '9999px', background: 'rgba(249, 251, 204, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                <FaEnvelope style={{ color: '#eab308' }} />
+                                <img src="smirking_face_animated.png" alt="" className="w-7 h-7 sm:w-8 sm:h-8" />
                             </div>
                             <h3 className="font-[family-name:var(--font-sketch)]" style={{ fontSize: '1.25rem', color: '#1f2937' }}>Or send me a message</h3>
                         </div>

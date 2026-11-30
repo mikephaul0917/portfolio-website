@@ -1,9 +1,56 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FaExternalLinkAlt, FaGithub, FaLaptopCode, FaChevronLeft, FaChevronRight, FaSearchPlus, FaTimes } from 'react-icons/fa';
+import { FaExternalLinkAlt, FaGithub, FaLaptopCode, FaMobileAlt, FaChevronLeft, FaChevronRight, FaSearchPlus, FaTimes } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const projects = [
+    {
+        title: 'Cramwell',
+        description: 'A mobile study app that puts flashcards, deadlines, and a focus timer in one place. It starts with a short onboarding, then lets users organize subjects, folders, and decks in a Library. Cards are studied with Got it, Not sure, and Got wrong, and a card only counts as known after being answered right on the first try in two sessions on different days. The app also includes a progress dashboard with accuracy and cards due, a Pomodoro focus timer, a calendar with to-dos and reminders, a daily review reminder, offline decks, shared decks, card import, and light and dark themes. Cramwell, a sloth mascot, guides users through the app. 🦥\n Note: Not yet deployed in playstore and apple store',
+        techStack: ['Flutter', 'Dart', 'MongoDB'],
+        githubUrl: 'https://github.com/mikephaul0917/cramwell.git', // replace with your repo link
+        liveUrl: 'https://cramwell-mjzs.onrender.com/',   // APK, Play Store, or TestFlight link if you have one
+        icon: <FaMobileAlt style={{ fontSize: '1.75rem' }} />,
+        mobile: true, // shows tall phone screenshots in a scrollable row instead of the 16:9 carousel
+        images: [
+            'projects/cramwell1.jpg', // welcome screen
+            'projects/cramwell6.jpg', // pomodoro timer
+            'projects/cramwell7.jpg', // calendar
+            'projects/cramwell8.jpg', // settings
+            'projects/cramwell9.jpg', // onboarding
+            'projects/cramwell10.jpg', // shared deck
+            'projects/cramwell11.jpg', // card import
+            'projects/cramwell12.jpg', // light theme
+            'projects/cramwell13.jpg', // dark theme
+            'projects/cramwell14.jpg', // offline decks
+            'projects/cramwell15.jpg', // daily review reminder
+            'projects/cramwell16.jpg', // deck settings
+            'projects/cramwell17.jpg', // deck stats
+            'projects/cramwell18.jpg', // deck study settings
+            'projects/cramwell19.jpg', // deck share
+            'projects/cramwell20.jpg', // deck delete
+            'projects/cramwell21.jpg', // deck rename
+        ],
+    },
+    {
+        title: 'BahaBantay - Community Hazard Reporting App',
+        description: 'A mobile app for reporting and tracking community hazards in Lucena City, such as flooding, potholes, broken streetlights, blocked drainage, and debris on the road. Residents file a report with a photo, hazard type, severity level, and exact location in under a minute. A home feed with search and filters shows what others have reported nearby, along with the rain outlook and distances, and a hazard map shows every report as a pin. Each report has a progress timeline from Reported to Verified, Responding, and Subsided, and a report is verified once enough residents confirm it. Admins can manage roles for officials and review reports that residents flag as false. Available in English and Filipino, with light and dark themes. 🌊',
+        techStack: ['Flutter', 'Dart', 'Firebase', 'Google Maps API'], // e.g. 'Flutter', 'Dart', 'Firebase', 'Google Maps API'
+        githubUrl: 'https://github.com/mikephaul0917/BahaBantay.git', // replace with your repo link
+        liveUrl: '#',   // APK or Play Store link if you have one
+        icon: <FaMobileAlt style={{ fontSize: '1.75rem' }} />,
+        mobile: true,
+        images: [
+            'projects/bahabantay1.jpg', // onboarding
+            'projects/bahabantay2.jpg', // home feed
+            'projects/bahabantay3.jpg', // hazard map
+            'projects/bahabantay4.jpg', // my reports
+            'projects/bahabantay5.jpg', // new report
+            'projects/bahabantay6.jpg', // report details
+            'projects/bahabantay7.jpg', // progress + confirmations
+            'projects/bahabantay8.jpg', // settings (admin tools)
+        ],
+    },
     {
         title: 'ClearEd - E-Clearance System',
         description: 'The E-Clearance System is a web-based Software-as-a-Service (SaaS) application developed to automate and manage student and employee clearance processes for academic institutions. ',
@@ -12,6 +59,15 @@ const projects = [
         liveUrl: 'https://clear-ed-8u77.vercel.app/',
         icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
         images: ['projects/ClearEd1.png', 'projects/ClearEd2.png', 'projects/ClearEd3.png', 'projects/ClearEd4.png', 'projects/ClearEd5.png', 'projects/ClearEd6.png', 'projects/ClearEd7.png', 'projects/ClearEd8.png'], // Add more images here to enable the carousel
+    },
+    {
+        title: 'SenseMed AI Chatbot',
+        description: 'Agentic Clinical Intelligence Tracker',
+        techStack: ['Python', 'Flask', 'SQLite', 'gemini ai', 'OpenRouter', 'MCP tools'],
+        githubUrl: 'https://github.com/mikephaul0917/SenseMed-AI.git',
+        liveUrl: '#',
+        icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
+        images: ['projects/sm1.png', 'projects/sm2.png', 'projects/sm3.png', 'projects/sm4.png'], // Add more images here to enable the carousel
     },
     {
         title: 'Way of the Blade - 2D Sword-Duel Fighting Game',
@@ -38,15 +94,6 @@ const projects = [
         liveUrl: 'https://portfolio-website-abc.vercel.app/',
         icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
         images: ['projects/myportfolio.png', 'projects/myportfolio2.png', 'projects/myportfolio3.png', 'projects/myportfolio4.png', 'projects/myportfolio5.png'], // Add more images here to enable the carousel
-    },
-    {
-        title: 'SenseMed AI Chatbot',
-        description: 'Agentic Clinical Intelligence Tracker',
-        techStack: ['Python', 'Flask', 'SQLite', 'gemini ai', 'OpenRouter', 'MCP tools'],
-        githubUrl: 'https://github.com/mikephaul0917/SenseMed-AI.git',
-        liveUrl: '#',
-        icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
-        images: ['projects/sm1.png', 'projects/sm2.png', 'projects/sm3.png', 'projects/sm4.png'], // Add more images here to enable the carousel
     },
     {
         title: 'PUNLA - Organic Coconut Supplier',
@@ -109,15 +156,15 @@ const projects = [
         icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
         images: ['projects/powerbi.png'], // Add more images here to enable the carousel
     },
-    {
-        title: 'Kentouka Restaurant Website',
-        description: 'Kentouka Restaurant Website – A responsive restaurant website built using HTML, CSS, and JavaScript. The site showcases the restaurant’s menu, featured dishes, location, and contact information with a clean and modern design. It focuses on user-friendly navigation and an engaging layout to enhance the online dining experience. 🍜',
-        techStack: ['HTML', 'JavaScript', 'CSS'],
-        githubUrl: 'https://github.com/mikephaul0917/Kentouka-Restaurant-Website.git',
-        liveUrl: 'https://mikephaul0917.github.io/Kentouka-Restaurant-Website/',
-        icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
-        images: ['projects/food1.png', 'projects/food2.png', 'projects/food3.png', 'projects/food4.png', 'projects/food5.png'], // Add more images here to enable the carousel
-    },
+    // {
+    //     title: 'Kentouka Restaurant Website',
+    //     description: 'Kentouka Restaurant Website – A responsive restaurant website built using HTML, CSS, and JavaScript. The site showcases the restaurant’s menu, featured dishes, location, and contact information with a clean and modern design. It focuses on user-friendly navigation and an engaging layout to enhance the online dining experience. 🍜',
+    //     techStack: ['HTML', 'JavaScript', 'CSS'],
+    //     githubUrl: 'https://github.com/mikephaul0917/Kentouka-Restaurant-Website.git',
+    //     liveUrl: 'https://mikephaul0917.github.io/Kentouka-Restaurant-Website/',
+    //     icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
+    //     images: ['projects/food1.png', 'projects/food2.png', 'projects/food3.png', 'projects/food4.png', 'projects/food5.png'], // Add more images here to enable the carousel
+    // },
 
 ];
 
@@ -159,7 +206,43 @@ export default function ProjectsSection() {
                         <div style={{ position: 'absolute', inset: '-2px', background: 'linear-gradient(to right, rgba(239, 68, 68, 0.1), rgba(59, 130, 246, 0.1))', borderRadius: '1rem', filter: 'blur(3px)', opacity: 0.4 }}></div>
                         <div style={{ position: 'relative', border: '1px solid #f3f4f6', background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(8px)', padding: 'clamp(1rem, 3vw, 2rem)', borderRadius: '1.25rem', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
 
-                            {/* Project Image Carousel / Placeholder */}
+                            {project.mobile ? (
+                                /* Mobile project: scrollable row of tall phone screenshots */
+                                <div style={{
+                                    display: 'flex',
+                                    gap: '1rem',
+                                    overflowX: 'auto',
+                                    scrollSnapType: 'x mandatory',
+                                    padding: '1.25rem',
+                                    marginBottom: '1.5rem',
+                                    borderRadius: '1rem',
+                                    background: 'linear-gradient(135deg, #f8fafc, #eef2ff)',
+                                    border: '1px solid #f1f5f9',
+                                }}>
+                                    {project.images.map((src, i) => (
+                                        <img
+                                            key={src}
+                                            src={src}
+                                            alt={`${project.title} screen ${i + 1}`}
+                                            loading="lazy"
+                                            onClick={() => {
+                                                setCurrentImageIndices(prev => ({ ...prev, [pIdx]: i }));
+                                                setSelectedProjectIndex(pIdx);
+                                            }}
+                                            style={{
+                                                height: 'clamp(320px, 55vw, 480px)',
+                                                width: 'auto',
+                                                flexShrink: 0,
+                                                scrollSnapAlign: 'start',
+                                                borderRadius: '1.25rem',
+                                                boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                                                cursor: 'zoom-in',
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                            /* Project Image Carousel / Placeholder */
                             <div style={{
                                 position: 'relative',
                                 width: '100%',
@@ -241,6 +324,7 @@ export default function ProjectsSection() {
                                     </>
                                 )}
                             </div>
+                            )}
 
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
                                 <h3 className="font-[family-name:var(--font-handwritten)]" style={{ fontSize: 'clamp(1.25rem, 3vw, 1.85rem)', color: '#1f2937' }}>{project.title}</h3>
@@ -374,7 +458,8 @@ export default function ProjectsSection() {
                                     transition={{ duration: 0.3 }}
                                     style={{
                                         display: 'block',
-                                        width: '100%',
+                                        width: projects[selectedProjectIndex].mobile ? 'auto' : '100%',
+                                        maxWidth: '100%',
                                         height: 'auto',
                                         maxHeight: '80vh',
                                         objectFit: 'contain'

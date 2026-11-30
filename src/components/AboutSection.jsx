@@ -14,7 +14,7 @@ export default function AboutSection() {
                             Mike Phaul
                         </h3>
                         <div className="h-1 w-16 sm:w-20 bg-teal-500/30 rounded-full mt-1 mb-1 mx-auto sm:mx-0"></div>
-                        <p className="text-gray-500 font-medium text-sm sm:text-base md:text-lg mt-1">Computer Science Graduate – Open to Full-Time Roles</p>
+                        <p className="text-gray-500 font-medium text-sm sm:text-base md:text-lg mt-1">Frontend / Full-Stack Developer – Open to Part-Time & Full-Time Roles</p>
                     </div>
                     <div
                         className={`group relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-2xl overflow-hidden border-4 border-white shadow-xl flex-shrink-0 bg-gray-100 transition-transform hover:rotate-0 duration-300 cursor-pointer ${photoTouched ? 'rotate-0' : 'rotate-3'}`}
@@ -55,31 +55,31 @@ export default function AboutSection() {
             {/* Presentation Card - outer glow */}
             <div style={{ position: 'relative' }}>
                 <div style={{ position: 'absolute', inset: '-4px', background: 'linear-gradient(to right, rgba(20,184,166,0.2), rgba(59,130,246,0.2))', borderRadius: '1rem', filter: 'blur(4px)', opacity: 0.3 }}></div>
-                {/* inner card */}
-                <div style={{ position: 'relative', borderLeft: '6px solid #14b8a6', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(8px)', padding: 'clamp(1.25rem, 4vw, 3rem)', borderRadius: '0 1rem 1rem 0', boxShadow: '0 10px 40px rgba(0,0,0,0.1)' }}>
-                    <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-10">
+                {/* inner card: flex column + gap, so spacing works even if margins are reset globally */}
+                <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 'clamp(1rem, 2.5vw, 1.5rem)', borderLeft: '6px solid #14b8a6', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(8px)', padding: 'clamp(1.25rem, 4vw, 3rem)', borderRadius: '0 1rem 1rem 0', boxShadow: '0 10px 40px rgba(0,0,0,0.1)' }}>
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-teal-50 flex items-center justify-center flex-shrink-0">
-                            <span className="text-teal-600 text-lg sm:text-xl">👋</span>
+                            <img src="waving_hand_animated_default.png" alt="" className="w-8 h-8 sm:w-9 sm:h-9" />
                         </div>
-                        <h3 className="font-[family-name:var(--font-handwritten)] text-xl sm:text-2xl text-gray-800">Presentation</h3>
+                        <h3 className="font-[family-name:var(--font-handwritten)] text-xl sm:text-2xl text-gray-800">Hello!</h3>
                     </div>
 
-                    <div className="space-y-4 sm:space-y-7 text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed sm:leading-loose">
-                        <p className="first-letter:text-4xl sm:first-letter:text-5xl first-letter:font-bold first-letter:text-teal-600 first-letter:mr-2 sm:first-letter:mr-3 first-letter:float-left">
-                            Hello there and welcome to my portfolio! I built it from scratch as a way to show what I can do :)
+                    <div style={{ textWrap: 'pretty' }} className="flex flex-col gap-3 sm:gap-4 text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed">
+                        <p>
+                            Hi, and welcome to my portfolio! I built it from scratch to show what I can do :)
                         </p>
                         <p>
-                            I'm a <span className="text-teal-700 font-semibold">Computer Science graduate</span> with a passion for building software that works well and feels good to use. I enjoy <span className="text-teal-700 font-semibold">web and mobile development</span>.
+                            I'm a <span className="text-teal-700 font-semibold">Computer Science student</span> at Sacred Heart College of Lucena City Inc. with a passion for building interfaces that work well and feel good to use. I enjoy <span className="text-teal-700 font-semibold">frontend and full-stack web development</span>.
                         </p>
                         <p>
-                            I'm wrapping up my degree at Sacred Heart College of Lucena City Inc. and I'm now looking for a full-time role as a <span className="text-teal-700 font-semibold">web developer, mobile developer, software developer, or software engineer</span> where I can take on real responsibility and ship work that matters.
+                            I'm open to <span className="text-teal-700 font-semibold">part-time and internship roles</span> now, and full-time roles after graduation, as a <span className="text-teal-700 font-semibold">frontend developer, full-stack web developer, or junior software engineer</span> where I can take on real responsibility and ship work that matters.
                         </p>
                         <p>
-                            I'm a self-driven learner who keeps up with new tools, builds side projects to sharpen my skills, and picks up new technologies fast. I'm ready to join a strong team, contribute from day one, and keep growing with it.
+                            I'm a self-driven learner who builds side projects to sharpen my skills and picks up new technologies fast. I'm ready to join a strong team, contribute from day one, and keep growing with it.
                         </p>
                     </div>
 
-                    <div className="mt-8 sm:mt-14 pt-6 sm:pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
+                    <div className="pt-6 sm:pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
                         <div className="flex items-center gap-2 text-gray-600 italic text-sm sm:text-base">
                             <span>Hiring? Let's build something great together.</span>
                         </div>
@@ -100,7 +100,7 @@ export default function AboutSection() {
                                 textDecoration: 'none',
                                 whiteSpace: 'nowrap',
                             }}>
-                            Download CV (PDF) 📄
+                            Download CV (PDF) <img src="nerd_face_animated.png" alt="" className="w-6 h-6 sm:w-7 sm:h-7" />
                         </a>
                     </div>
                 </div>
