@@ -70,12 +70,13 @@ export default function MobileLayout() {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <img
-                            src="/pleading_face_animated.png"
+                            src="pleading_face_animated.png"
                             alt=""
                             className="tip-note-img"
                         />
                         <span className="tip-note-message">Please view this on desktop. My animations are begging you</span>
                     </div>
+                    <p className="tip-hint">Tap anywhere to close</p>
                 </div>
             )}
 
