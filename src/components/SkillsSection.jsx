@@ -73,6 +73,14 @@ const outsideCertifications = [
         logo: '/CERTIFICATIONS/forage/theforage_logo.jpg',
     },
     {
+        title: 'IT Customer Support Basics',
+        category: 'IT Support',
+        skills: 'Customer Service, Effective Communication, Remote Troubleshooting, Documentation and Reporting, Help Desk Concepts, Technical Problem Solving',
+        date: 'Nov 2026',
+        image: '/CERTIFICATIONS/customer-support/it-customer-support-basics.png',
+        logo: 'cisco.png',
+    },
+    {
         title: 'Introduction to Cybersecurity',
         category: 'Cybersecurity',
         skills: 'Cyber Best Practices, Cybersecurity, Network Vulnerabilities, Privacy and Data Confidentiality, Threat Detection and Response, Risk Management, Vulnerability Assessment, Security Audit and Compliance',
