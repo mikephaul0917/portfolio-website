@@ -53,7 +53,7 @@ const projects = [
     },
     {
         title: 'ClearEd - E-Clearance System',
-        description: 'The E-Clearance System is a web-based Software-as-a-Service (SaaS) application developed to automate and manage student and employee clearance processes for academic institutions. ',
+        description: 'The E-Clearance System is a web-based application developed to automate and manage student and employee clearance processes for academic institutions. ',
         techStack: ['React', 'Tailwind v4', 'Framer Motion', 'Vite', 'Typescript', 'node.js', 'mongoDB'],
         githubUrl: 'https://github.com/mikephaul0917/ClearEd.git',
         liveUrl: 'https://clear-ed-8u77.vercel.app/',
