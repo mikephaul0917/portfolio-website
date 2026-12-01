@@ -3,6 +3,78 @@ import { createPortal } from 'react-dom';
 import { motion, useAnimationControls } from 'framer-motion';
 
 /* ───────────────────────────────────────────────────────────────
+   SOUND EFFECTS
+   Put your audio files in /public/sounds/ using these names
+   (or change the paths). Set any entry to null to turn that sound off.
+   A missing file just stays silent, nothing breaks.
+   ─────────────────────────────────────────────────────────────── */
+
+const POP = '/sounds/cartoon-pop.mp3'; // one short cartoon pop, reused for every emoji mood
+
+const SOUNDS = {
+    happy: POP, //   calm click
+    laugh: POP, //   calm click
+    smug: POP, //    fast clicks
+    weary: POP, //   faster clicks
+    angry: POP, //   spamming
+    love: POP, //    patient-click reward
+    shyOn: '/sounds/rustle.mp3', //   right-click: hand covers the lens
+    shyOff: '/sounds/rustle.mp3', //  left-click: hand uncovers the lens
+};
+
+// The same pop is pitched differently per mood so they don't all sound identical:
+// higher = lighter / happier, lower = heavier / angrier. 1 = normal.
+const MOOD_PITCH = {
+    happy: 1,
+    laugh: 1.15,
+    smug: 0.9,
+    weary: 0.75,
+    angry: 0.6,
+    love: 1.3,
+};
+
+const DEFAULT_VOLUME = 0.6;
+
+// Module-level state shared by every sound call
+let soundMuted = false;
+const audioCache = {};
+
+// Preload everything once so the first click has no delay
+function preloadSounds() {
+    if (typeof Audio === 'undefined') return;
+    Object.entries(SOUNDS).forEach(([name, src]) => {
+        if (!src || audioCache[name]) return;
+        const a = new Audio(src);
+        a.preload = 'auto';
+        audioCache[name] = a;
+    });
+}
+
+// name   = a key from SOUNDS
+// volume = 0..1
+// rate   = playback speed / pitch (1 = normal)
+// Returns a Promise<boolean>: true if the sound actually started playing,
+// false if it was muted, missing, or blocked by the browser's autoplay rules.
+function playSound(name, { volume = DEFAULT_VOLUME, rate = 1 } = {}) {
+    if (soundMuted || typeof Audio === 'undefined') return Promise.resolve(false);
+    const src = SOUNDS[name];
+    if (!src) return Promise.resolve(false);
+    try {
+        if (!audioCache[name]) audioCache[name] = new Audio(src);
+        // cloneNode lets the same sound overlap when spam-clicking
+        const a = audioCache[name].cloneNode();
+        a.volume = Math.max(0, Math.min(1, volume));
+        a.playbackRate = rate;
+        return a.play().then(() => true).catch(() => false); // blocked or missing file
+    } catch {
+        return Promise.resolve(false);
+    }
+}
+
+// slight random pitch so repeated sounds don't feel robotic
+const jitter = (base = 1, amount = 0.1) => base + (Math.random() - 0.5) * 2 * amount;
+
+/* ───────────────────────────────────────────────────────────────
    Rubber-stamp badge
    - double ring (thick + thin), solid, like a real stamp die
    - text runs around the ring, separated by stars
@@ -36,7 +108,7 @@ function Stamp() {
             width="100%"
             height="100%"
             role="img"
-            aria-label="Computer science student, open to work, class of 2026"
+            aria-label="Computer science student, open to work, class of 2027"
             style={{ display: 'block', overflow: 'visible' }}
         >
             <defs>
@@ -150,6 +222,37 @@ const PATIENT_REWARD = 'love';
 
 const MAX_EMOJIS_ON_SCREEN = 16; // cap, so spam-clicking can't pile up
 
+// Simple speaker icon (inline SVG so it looks the same on every OS, unlike emoji)
+function SpeakerIcon({ on, size = 18 }) {
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ display: 'block', flexShrink: 0 }}
+        >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            {on ? (
+                <>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </>
+            ) : (
+                <>
+                    <line x1="23" y1="9" x2="17" y2="15" />
+                    <line x1="17" y1="9" x2="23" y2="15" />
+                </>
+            )}
+        </svg>
+    );
+}
+
 function EmojiPop({ x, y, size, stage, tilt, onDone }) {
     const [imgFailed, setImgFailed] = useState(false);
     const rise = size * 1.8;
@@ -201,12 +304,30 @@ export default function CoverFlap() {
     const [photoShy, setPhotoShy] = useState(false);
     const [photoFailed, setPhotoFailed] = useState(false);
 
+    // ── sound on / off (button in the corner) ──
+    // Every sound here plays in response to a click / key press, so browsers allow it
+    // from the start and no "enable sound" prompt is needed.
+    const [muted, setMuted] = useState(false);
+    const toggleMute = () => {
+        const next = !muted;
+        setMuted(next);
+        soundMuted = next;
+    };
+
+    // Preload the sounds once so the first click has no delay
+    useEffect(() => {
+        preloadSounds();
+    }, []);
+
     // While the photo is covered, a left click ANYWHERE on the page uncovers it.
     // (Right-click fires `contextmenu`, not `click`, so it can't undo itself.)
     useEffect(() => {
         if (!photoShy) return;
         const uncover = (e) => {
-            if (e.button === 0) setPhotoShy(false);
+            if (e.button === 0) {
+                playSound('shyOff', { volume: 0.4, rate: 1.2 });
+                setPhotoShy(false);
+            }
         };
         // tiny delay so the click that triggered the cover (e.g. Ctrl+click on a Mac) can't undo it
         const timer = setTimeout(() => window.addEventListener('click', uncover, true), 50);
@@ -243,16 +364,18 @@ export default function CoverFlap() {
             patient.current = 0;
         }
 
-        // 2. choose the emoji
+        // 2. choose the emoji (and remember its key so we can pick a matching sound)
         let emoji;
+        let emojiKey;
         let burst = 0;
         if (PATIENT_REWARD && patient.current >= PATIENT_CLICKS) {
-            emoji = EMOJIS[PATIENT_REWARD];
+            emojiKey = PATIENT_REWARD;
+            emoji = EMOJIS[emojiKey];
             patient.current = 0;
         } else {
             const mood = STREAK_MOODS.filter((m) => m.from <= streak.current).pop();
-            const key = mood.pick[Math.floor(Math.random() * mood.pick.length)];
-            emoji = EMOJIS[key];
+            emojiKey = mood.pick[Math.floor(Math.random() * mood.pick.length)];
+            emoji = EMOJIS[emojiKey];
             burst = mood.burst || 0;
         }
 
@@ -274,6 +397,9 @@ export default function CoverFlap() {
             newPops.push(makePop((Math.random() - 0.5) * size * 2.2, (Math.random() - 0.5) * size * 1.2));
         }
         setPops((prev) => [...prev, ...newPops].slice(-MAX_EMOJIS_ON_SCREEN));
+
+        // 4. sound: the cartoon pop, pitched for this mood (with a tiny random variation)
+        playSound(emojiKey, { volume: DEFAULT_VOLUME, rate: jitter(MOOD_PITCH[emojiKey] ?? 1, 0.05) });
 
         return emoji;
     };
@@ -298,6 +424,18 @@ export default function CoverFlap() {
             // Children size themselves from this box (cqw/cqh), so the cover scales with the folder
             style={{ containerType: 'size' }}
         >
+            {/* ── Sound toggle (top-right corner) ── */}
+            <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+                aria-pressed={muted}
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 z-40 rounded-full bg-white/80 hover:bg-white text-gray-700 shadow-sm border border-black/10 flex items-center justify-center cursor-pointer"
+                style={{ width: 36, height: 36, fontSize: 18, lineHeight: 1 }}
+            >
+                <SpeakerIcon on={!muted} size={18} />
+            </button>
+
             {/* ── Title label (sticky-note style) ── */}
             <div className="md:self-start md:mt-12 lg:mt-20 mb-4 md:mb-0">
                 <div className="bg-white/90 px-4 py-3 sm:px-5 sm:py-3 -rotate-2 shadow-md inline-block rounded-sm">
@@ -340,6 +478,10 @@ export default function CoverFlap() {
                     }}
                     onContextMenu={(e) => {
                         e.preventDefault(); // no browser menu over the photo
+                        // only play the cover sound when the hand is going ON
+                        // (the uncover sound is played by the window click listener above)
+                        if (!photoShy) playSound('shyOn', { volume: 0.4 });
+                        else playSound('shyOff', { volume: 0.4, rate: 1.2 });
                         setPhotoShy((prev) => !prev);
                     }}
                     role="button"
