@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useRef, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useAnimationControls } from 'framer-motion';
 
 /* ───────────────────────────────────────────────────────────────
@@ -104,15 +105,186 @@ function Stamp() {
     );
 }
 
+/* ───────────────────────────────────────────────────────────────
+   Emoji reactions when you click the polaroid
+
+   The emoji depends on HOW you click, not just how many times:
+   - calm, spaced-out clicks        -> happy cats
+   - clicking faster and faster     -> smug -> weary -> angry (and a burst of extras when spamming)
+   - a few patient, slow clicks     -> a heart-eyes reward
+   ─────────────────────────────────────────────────────────────── */
+
+// Put your images in /public/ using these file names (or change the paths).
+// `fallback` shows if an image file is missing, so it works before you add them.
+// `scale` makes the bigger moods pop larger (and swings the polaroid harder).
+const EMOJIS = {
+    happy: { src: 'grinning_cat_with_smiling_eyes_3d.png', fallback: '😸', scale: 1 },
+    laugh: { src: 'cat_with_tears_of_joy_3d.png', fallback: '😹', scale: 1 },
+    smug: { src: 'cat_with_wry_smile_3d.png', fallback: '😼', scale: 1.1 },
+    weary: { src: 'weary_cat_3d.png', fallback: '🙀', scale: 1.2 },
+    angry: { src: 'pouting_cat_3d.png', fallback: '😾', scale: 1.35 },
+    love: { src: 'smiling_cat_with_heart-eyes_3d.png', fallback: '😻', scale: 1.1 },
+};
+
+// ── Pattern 1: click speed ──
+// A click that comes sooner than SPAM_GAP_MS after the previous one adds to the "streak".
+// A pause of CALM_GAP_MS or more resets the streak (the cat calms down).
+const SPAM_GAP_MS = 600;
+const CALM_GAP_MS = 1200;
+
+// Mood by streak. The LAST row whose `from` is <= the streak wins.
+// `pick` = candidates (one is chosen at random). `burst` = extra emojis popped around the cursor.
+const STREAK_MOODS = [
+    { from: 0, pick: ['happy', 'laugh'] }, // calm clicking
+    { from: 2, pick: ['smug'] }, //          3rd fast click in a row
+    { from: 4, pick: ['weary'] }, //         5th
+    { from: 7, pick: ['angry'], burst: 3 }, // 8th+ = full spam
+];
+
+// ── Pattern 2: patient clicking ──
+// PATIENT_CLICKS slow clicks in a row (each at least CALM_GAP_MS apart, but not longer
+// than PATIENT_MAX_GAP_MS) earns a reward emoji. Set PATIENT_REWARD to null to turn it off.
+const PATIENT_CLICKS = 3;
+const PATIENT_MAX_GAP_MS = 5000;
+const PATIENT_REWARD = 'love';
+
+const MAX_EMOJIS_ON_SCREEN = 16; // cap, so spam-clicking can't pile up
+
+function EmojiPop({ x, y, size, stage, tilt, onDone }) {
+    const [imgFailed, setImgFailed] = useState(false);
+    const rise = size * 1.8;
+
+    return (
+        <motion.div
+            aria-hidden="true"
+            style={{
+                position: 'fixed',
+                left: x - size / 2, // centered on the cursor tip
+                top: y - size / 2,
+                width: size,
+                height: size,
+                zIndex: 9999,
+                pointerEvents: 'none',
+            }}
+            initial={{ opacity: 0, scale: 0.2, y: 0, rotate: tilt - 20 }}
+            animate={{
+                // pop in with a little overshoot, drift up, fade out
+                opacity: [0, 1, 1, 0],
+                scale: [0.2, stage.scale * 1.2, stage.scale, stage.scale * 0.9],
+                y: [0, -rise * 0.25, -rise * 0.6, -rise],
+                rotate: [tilt - 20, tilt, tilt, tilt],
+            }}
+            transition={{ duration: 1.1, ease: 'easeOut', times: [0, 0.18, 0.65, 1] }}
+            onAnimationComplete={onDone}
+        >
+            {imgFailed ? (
+                <span style={{ display: 'block', textAlign: 'center', fontSize: size * 0.8, lineHeight: 1 }}>
+                    {stage.fallback}
+                </span>
+            ) : (
+                <img
+                    src={stage.src}
+                    alt=""
+                    draggable={false}
+                    onError={() => setImgFailed(true)}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', userSelect: 'none' }}
+                />
+            )}
+        </motion.div>
+    );
+}
+
 export default function CoverFlap() {
     const swing = useAnimationControls();
+
+    // Right-click toggles the "shy" hand over the photo (same effect as the About page)
+    const [photoShy, setPhotoShy] = useState(false);
+    const [photoFailed, setPhotoFailed] = useState(false);
+
+    // While the photo is covered, a left click ANYWHERE on the page uncovers it.
+    // (Right-click fires `contextmenu`, not `click`, so it can't undo itself.)
+    useEffect(() => {
+        if (!photoShy) return;
+        const uncover = (e) => {
+            if (e.button === 0) setPhotoShy(false);
+        };
+        // tiny delay so the click that triggered the cover (e.g. Ctrl+click on a Mac) can't undo it
+        const timer = setTimeout(() => window.addEventListener('click', uncover, true), 50);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('click', uncover, true);
+        };
+    }, [photoShy]);
+
+    // ── emoji reactions ──
+    const [pops, setPops] = useState([]);
+    const popId = useRef(0);
+    const lastClickAt = useRef(null); // time of the previous click
+    const streak = useRef(0); //         fast clicks in a row
+    const patient = useRef(0); //        slow clicks in a row
+
+    // x / y are viewport coordinates (where the cursor tip is). Returns the emoji it chose.
+    const popEmoji = (x, y, polaroidEl) => {
+        // 1. work out the click pattern from the gap since the last click
+        const now = Date.now();
+        const gap = lastClickAt.current === null ? null : now - lastClickAt.current;
+        lastClickAt.current = now;
+
+        if (gap !== null && gap < SPAM_GAP_MS) {
+            // fast click: streak grows
+            streak.current += 1;
+            patient.current = 0;
+        } else if (gap === null || gap >= CALM_GAP_MS) {
+            // slow click (or the first one): calm down, and count it as a patient click
+            streak.current = 0;
+            patient.current = gap !== null && gap <= PATIENT_MAX_GAP_MS ? patient.current + 1 : 1;
+        } else {
+            // in-between speed: streak stays, patience is broken
+            patient.current = 0;
+        }
+
+        // 2. choose the emoji
+        let emoji;
+        let burst = 0;
+        if (PATIENT_REWARD && patient.current >= PATIENT_CLICKS) {
+            emoji = EMOJIS[PATIENT_REWARD];
+            patient.current = 0;
+        } else {
+            const mood = STREAK_MOODS.filter((m) => m.from <= streak.current).pop();
+            const key = mood.pick[Math.floor(Math.random() * mood.pick.length)];
+            emoji = EMOJIS[key];
+            burst = mood.burst || 0;
+        }
+
+        // size follows the polaroid's size ON SCREEN, so it looks right on any screen / zoom
+        const polaroidWidth = polaroidEl.getBoundingClientRect().width;
+        const size = Math.round(Math.min(120, Math.max(36, polaroidWidth * 0.2)));
+
+        // 3. pop it (plus a scatter of extras when spamming)
+        const makePop = (dx, dy) => ({
+            id: ++popId.current,
+            x: x + dx,
+            y: y + dy,
+            size,
+            stage: emoji,
+            tilt: Math.random() * 30 - 15,
+        });
+        const newPops = [makePop(0, 0)];
+        for (let i = 0; i < burst; i++) {
+            newPops.push(makePop((Math.random() - 0.5) * size * 2.2, (Math.random() - 0.5) * size * 1.2));
+        }
+        setPops((prev) => [...prev, ...newPops].slice(-MAX_EMOJIS_ON_SCREEN));
+
+        return emoji;
+    };
 
     // Pendulum: swing out from the tape, then settle with shrinking oscillations.
     // `null` as the first keyframe starts from wherever the photo currently is,
     // so clicking mid-swing doesn't snap.
-    const swingPolaroid = () => {
+    // `strength` > 1 swings harder (angrier emojis shake the photo more).
+    const swingPolaroid = (strength = 1) => {
         swing.start({
-            rotate: [null, 13, -9, 6, -3.5, 2, 1],
+            rotate: [null, 13 * strength, -9 * strength, 6 * strength, -3.5 * strength, 2 * strength, 1],
             transition: {
                 duration: 2.6,
                 ease: 'easeInOut',
@@ -151,12 +323,24 @@ export default function CoverFlap() {
                 {/* Polaroid frame — responsive sizing via clamp, uses min(vw, vh) for landscape */}
                 <motion.div
                     className="polaroid-frame relative z-20 cursor-pointer"
-                    onClick={swingPolaroid}
+                    onClick={(e) => {
+                        setPhotoShy(false); // left click uncovers the photo
+                        const emoji = popEmoji(e.clientX, e.clientY, e.currentTarget);
+                        swingPolaroid(emoji.scale);
+                    }}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            swingPolaroid();
+                            setPhotoShy(false); // Enter / Space uncovers it too
+                            // no cursor when using the keyboard: pop from the middle of the photo
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const emoji = popEmoji(rect.left + rect.width / 2, rect.top + rect.height / 2, e.currentTarget);
+                            swingPolaroid(emoji.scale);
                         }
+                    }}
+                    onContextMenu={(e) => {
+                        e.preventDefault(); // no browser menu over the photo
+                        setPhotoShy((prev) => !prev);
                     }}
                     role="button"
                     tabIndex={0}
@@ -174,27 +358,67 @@ export default function CoverFlap() {
                         border: '1px solid #e5e7eb',
                     }}
                 >
-                    <img
-                        src="/profile/profile.jpg"
-                        alt="Mike Phaul - Profile Photo"
-                        className="polaroid-img"
-                        style={{
-                            display: 'block',
-                            width: 'var(--photo)',
-                            height: 'var(--photo)',
-                            objectFit: 'cover',
-                            boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.1)',
-                        }}
-                        onError={(e) => {
-                            e.target.style.display = 'none';
-                            e.target.parentElement.innerHTML += `
-                                <div style="width:140px;height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9fafb;color:#9ca3af;">
-                                    <span style="font-size:1.5rem;">📷</span>
-                                    <span style="font-size:10px;margin-top:4px;">Profile Photo</span>
-                                </div>
-                            `;
-                        }}
-                    />
+                    {/* Photo + "shy" hand overlay. Right-click the polaroid to cover / uncover the lens. */}
+                    <div style={{ position: 'relative', width: 'var(--photo)', height: 'var(--photo)' }}>
+                        {photoFailed ? (
+                            <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f9fafb', color: '#9ca3af' }}>
+                                <span style={{ fontSize: '1.5rem' }}>📷</span>
+                                <span style={{ fontSize: 10, marginTop: 4 }}>Profile Photo</span>
+                            </div>
+                        ) : (
+                            <img
+                                src="/profile/profile.jpg"
+                                alt="Mike Phaul - Profile Photo"
+                                className="polaroid-img"
+                                draggable={false}
+                                style={{
+                                    display: 'block',
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover',
+                                    boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.1)',
+                                }}
+                                onError={() => setPhotoFailed(true)}
+                            />
+                        )}
+
+                        {/* Camera-cover animation: the light dims and a palm presses against the lens */}
+                        <div
+                            aria-hidden="true"
+                            style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'none', overflow: 'hidden' }}
+                        >
+                            <div
+                                style={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    background: 'black',
+                                    opacity: photoShy ? 0.35 : 0,
+                                    transition: 'opacity 500ms ease-out',
+                                }}
+                            />
+                            <img
+                                src="/profile/hand.png"
+                                alt=""
+                                draggable={false}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                style={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover',
+                                    transformOrigin: 'center',
+                                    mixBlendMode: 'multiply',
+                                    opacity: photoShy ? 1 : 0,
+                                    transform: photoShy ? 'scale(1.25)' : 'scale(1)',
+                                    filter: photoShy
+                                        ? 'blur(1px) brightness(0.9) drop-shadow(0 25px 25px rgba(0,0,0,0.15))'
+                                        : 'blur(0) brightness(1) drop-shadow(0 25px 25px rgba(0,0,0,0.15))',
+                                    transition: 'all 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            />
+                        </div>
+                    </div>
 
                     {/* Handwritten caption in the polaroid's bottom strip */}
                     <div
@@ -234,6 +458,21 @@ export default function CoverFlap() {
             >
                 <Stamp />
             </motion.div>
+
+            {/* Emojis render on <body> so the folder's clipping / zoom can't affect them */}
+            {typeof document !== 'undefined' &&
+                createPortal(
+                    <>
+                        {pops.map((pop) => (
+                            <EmojiPop
+                                key={pop.id}
+                                {...pop}
+                                onDone={() => setPops((prev) => prev.filter((p) => p.id !== pop.id))}
+                            />
+                        ))}
+                    </>,
+                    document.body
+                )}
         </div>
     );
 }
