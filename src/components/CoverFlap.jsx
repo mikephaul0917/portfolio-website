@@ -11,11 +11,8 @@ import { playSound, initSounds, setSoundMuted, jitter, DEFAULT_VOLUME } from './
 
 const MOOD_PITCH = {
     happy: 1,
-    laugh: 1.15,
     smug: 0.9,
-    weary: 0.75,
     angry: 0.6,
-    love: 1.3,
 };
 
 /* ───────────────────────────────────────────────────────────────
@@ -126,8 +123,8 @@ function Stamp() {
 
    The emoji depends on HOW you click, not just how many times:
    - calm, spaced-out clicks        -> happy cats
-   - clicking faster and faster     -> smug -> weary -> angry (and a burst of extras when spamming)
-   - a few patient, slow clicks     -> a heart-eyes reward
+   - clicking faster and faster     -> smug -> angry (and a burst of extras when spamming)
+   - (patient-click reward is turned off)
    ─────────────────────────────────────────────────────────────── */
 
 // Put your images in /public/ using these file names (or change the paths).
@@ -135,11 +132,8 @@ function Stamp() {
 // `scale` makes the bigger moods pop larger (and swings the polaroid harder).
 const EMOJIS = {
     happy: { src: 'grinning_cat_with_smiling_eyes_3d.png', fallback: '😸', scale: 1 },
-    laugh: { src: 'cat_with_tears_of_joy_3d.png', fallback: '😹', scale: 1 },
     smug: { src: 'cat_with_wry_smile_3d.png', fallback: '😼', scale: 1.1 },
-    weary: { src: 'weary_cat_3d.png', fallback: '🙀', scale: 1.2 },
     angry: { src: 'pouting_cat_3d.png', fallback: '😾', scale: 1.35 },
-    love: { src: 'smiling_cat_with_heart-eyes_3d.png', fallback: '😻', scale: 1.1 },
 };
 
 // ── Pattern 1: click speed ──
@@ -151,9 +145,8 @@ const CALM_GAP_MS = 1200;
 // Mood by streak. The LAST row whose `from` is <= the streak wins.
 // `pick` = candidates (one is chosen at random). `burst` = extra emojis popped around the cursor.
 const STREAK_MOODS = [
-    { from: 0, pick: ['happy', 'laugh'] }, // calm clicking
-    { from: 2, pick: ['smug'] }, //          3rd fast click in a row
-    { from: 4, pick: ['weary'] }, //         5th
+    { from: 0, pick: ['happy'] }, //          calm clicking
+    { from: 2, pick: ['smug'] }, //           3rd fast click in a row
     { from: 7, pick: ['angry'], burst: 3 }, // 8th+ = full spam
 ];
 
@@ -162,7 +155,7 @@ const STREAK_MOODS = [
 // than PATIENT_MAX_GAP_MS) earns a reward emoji. Set PATIENT_REWARD to null to turn it off.
 const PATIENT_CLICKS = 3;
 const PATIENT_MAX_GAP_MS = 5000;
-const PATIENT_REWARD = 'love';
+const PATIENT_REWARD = null; // reward emoji turned off (no "love" emoji). Add one to EMOJIS and set its key here to bring it back.
 
 const MAX_EMOJIS_ON_SCREEN = 16; // cap, so spam-clicking can't pile up
 
@@ -351,10 +344,19 @@ export default function CoverFlap() {
     // Pendulum: swing out from the tape, then settle with shrinking oscillations.
     // `null` as the first keyframe starts from wherever the photo currently is,
     // so clicking mid-swing doesn't snap.
+    //
     // `strength` > 1 swings harder (angrier emojis shake the photo more).
-    const swingPolaroid = (strength = 1) => {
+    // `offset` is WHERE the photo was pushed, from -1 (far left edge) to 1 (far right edge):
+    //   - click on the right side -> it gets pushed and swings LEFT first
+    //   - click on the left side  -> it swings RIGHT first
+    //   - the closer to the edge you click, the harder the push (near the middle = a gentle nudge)
+    // (CSS rotate: positive = clockwise = the bottom of the photo swings to the left.)
+    const swingPolaroid = (strength = 1, offset = 0) => {
+        const dir = offset >= 0 ? 1 : -1;
+        const push = 0.55 + 0.9 * Math.min(1, Math.abs(offset)); // 0.55 at the middle .. 1.45 at the edge
+        const a = strength * push * dir;
         swing.start({
-            rotate: [null, 13 * strength, -9 * strength, 6 * strength, -3.5 * strength, 2 * strength, 1],
+            rotate: [null, 13 * a, -9 * a, 6 * a, -3.5 * a, 2 * a, 1],
             transition: {
                 duration: 2.6,
                 ease: 'easeInOut',
@@ -408,7 +410,10 @@ export default function CoverFlap() {
                     onClick={(e) => {
                         setPhotoShy(false); // left click uncovers the photo
                         const emoji = popEmoji(e.clientX, e.clientY, e.currentTarget);
-                        swingPolaroid(emoji.scale);
+                        // where on the photo was it clicked? -1 = left edge, 0 = middle, 1 = right edge
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const offset = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+                        swingPolaroid(emoji.scale, Math.max(-1, Math.min(1, offset)));
                     }}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -417,7 +422,7 @@ export default function CoverFlap() {
                             // no cursor when using the keyboard: pop from the middle of the photo
                             const rect = e.currentTarget.getBoundingClientRect();
                             const emoji = popEmoji(rect.left + rect.width / 2, rect.top + rect.height / 2, e.currentTarget);
-                            swingPolaroid(emoji.scale);
+                            swingPolaroid(emoji.scale, Math.random() < 0.5 ? -0.6 : 0.6); // no cursor: random side
                         }
                     }}
                     onContextMenu={(e) => {
