@@ -1,29 +1,14 @@
 import { useId, useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useAnimationControls } from 'framer-motion';
+import { playSound, initSounds, setSoundMuted, jitter, DEFAULT_VOLUME } from './sounds';
 
 /* ───────────────────────────────────────────────────────────────
-   SOUND EFFECTS
-   Put your audio files in /public/sounds/ using these names
-   (or change the paths). Set any entry to null to turn that sound off.
-   A missing file just stays silent, nothing breaks.
+   Sound effects live in ./sounds.js (shared with FolderLayout).
+   The emoji pop is one sound, pitched differently per mood so they don't all sound identical:
+   higher = lighter / happier, lower = heavier / angrier. 1 = normal.
    ─────────────────────────────────────────────────────────────── */
 
-const POP = '/sounds/cartoon-pop.mp3'; // one short cartoon pop, reused for every emoji mood
-
-const SOUNDS = {
-    happy: POP, //   calm click
-    laugh: POP, //   calm click
-    smug: POP, //    fast clicks
-    weary: POP, //   faster clicks
-    angry: POP, //   spamming
-    love: POP, //    patient-click reward
-    shyOn: '/sounds/rustle.mp3', //   right-click: hand covers the lens
-    shyOff: '/sounds/rustle.mp3', //  left-click: hand uncovers the lens
-};
-
-// The same pop is pitched differently per mood so they don't all sound identical:
-// higher = lighter / happier, lower = heavier / angrier. 1 = normal.
 const MOOD_PITCH = {
     happy: 1,
     laugh: 1.15,
@@ -32,47 +17,6 @@ const MOOD_PITCH = {
     angry: 0.6,
     love: 1.3,
 };
-
-const DEFAULT_VOLUME = 0.6;
-
-// Module-level state shared by every sound call
-let soundMuted = false;
-const audioCache = {};
-
-// Preload everything once so the first click has no delay
-function preloadSounds() {
-    if (typeof Audio === 'undefined') return;
-    Object.entries(SOUNDS).forEach(([name, src]) => {
-        if (!src || audioCache[name]) return;
-        const a = new Audio(src);
-        a.preload = 'auto';
-        audioCache[name] = a;
-    });
-}
-
-// name   = a key from SOUNDS
-// volume = 0..1
-// rate   = playback speed / pitch (1 = normal)
-// Returns a Promise<boolean>: true if the sound actually started playing,
-// false if it was muted, missing, or blocked by the browser's autoplay rules.
-function playSound(name, { volume = DEFAULT_VOLUME, rate = 1 } = {}) {
-    if (soundMuted || typeof Audio === 'undefined') return Promise.resolve(false);
-    const src = SOUNDS[name];
-    if (!src) return Promise.resolve(false);
-    try {
-        if (!audioCache[name]) audioCache[name] = new Audio(src);
-        // cloneNode lets the same sound overlap when spam-clicking
-        const a = audioCache[name].cloneNode();
-        a.volume = Math.max(0, Math.min(1, volume));
-        a.playbackRate = rate;
-        return a.play().then(() => true).catch(() => false); // blocked or missing file
-    } catch {
-        return Promise.resolve(false);
-    }
-}
-
-// slight random pitch so repeated sounds don't feel robotic
-const jitter = (base = 1, amount = 0.1) => base + (Math.random() - 0.5) * 2 * amount;
 
 /* ───────────────────────────────────────────────────────────────
    Rubber-stamp badge
@@ -311,12 +255,12 @@ export default function CoverFlap() {
     const toggleMute = () => {
         const next = !muted;
         setMuted(next);
-        soundMuted = next;
+        setSoundMuted(next);
     };
 
-    // Preload the sounds once so the first click has no delay
+    // Preload the sounds and unlock audio on the first interaction (safe to call from many components)
     useEffect(() => {
-        preloadSounds();
+        initSounds();
     }, []);
 
     // While the photo is covered, a left click ANYWHERE on the page uncovers it.

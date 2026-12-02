@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, useAnimation, AnimatePresence, useMotionValue, animate } from 'framer-motion';
 import { FaTimes } from 'react-icons/fa';
 import TabNav from './TabNav';
@@ -7,6 +7,7 @@ import AboutSection from './AboutSection';
 import SkillsSection from './SkillsSection';
 import ProjectsSection from './ProjectsSection';
 import ContactSection from './ContactSection';
+import { playSound, initSounds, jitter } from './sounds';
 
 const sections = {
     about: AboutSection,
@@ -47,6 +48,25 @@ const folderMaxWidth = `min(94vw, calc((100vh - ${RESERVED_VERTICAL}px) * ${FOLD
  * stiffness: 300, damping: 30  →  snappy with a slight bounce
  */
 const springConfig = { type: 'spring', stiffness: 300, damping: 30 };
+
+/*
+ * ═══ SOUND TIMING ═══
+ * The paper "lands" (on the cover, or in the slot) a little while after it starts sliding down.
+ * This is how many ms after the slide starts that the landing sound plays.
+ * Too early? Raise it. Too late? Lower it. Tweak by ear until it matches the visual impact.
+ */
+const LAND_SOUND_DELAY_MS = 350;
+
+// Paper starts moving up (out of the slot, or off the cover)
+function playPaperLift() {
+    playSound('paperSlide', { volume: 0.5, rate: jitter(1, 0.05) });
+}
+
+// Paper slides back down: a softer, lower slide, then the landing thud
+function playPaperDrop() {
+    playSound('paperSlide', { volume: 0.3, rate: jitter(0.85, 0.05) });
+    playSound('paperLand', { volume: 0.6, rate: jitter(1, 0.05), delay: LAND_SOUND_DELAY_MS });
+}
 
 /*
  * 3D TILT-AND-SWAP for content crossfade inside the paper.
@@ -95,20 +115,25 @@ export default function FolderLayout() {
     const paperY = useMotionValue(0);
     const paperControls = useAnimation();
 
+    // Preload the sound effects and unlock audio on the first click (shared with CoverFlap)
+    useEffect(() => {
+        initSounds();
+    }, []);
+
     /*
      * ═══════════════════════════════════════════════════
      * FOLDER CARD ANIMATION — 3-phase enter/exit
      * ═══════════════════════════════════════════════════
      *
      * ENTER (Slide Up & Cover):
-     *   Phase 1: Slide UP out of folder slot  → y: -110%, scale: 1.05
+     *   Phase 1: Slide UP out of folder slot  → y: -110%, scale: 1.05    (sound: slide)
      *   Phase 2: Flip z-index to TOP          → paper now above cover
-     *   Phase 3: Slide DOWN onto cover        → y: 0%, scale: 1
+     *   Phase 3: Slide DOWN onto cover        → y: 0%, scale: 1          (sound: slide + land)
      *
      * EXIT (Slide Up & Return):
-     *   Phase 1: Slide UP off the cover       → y: -110%, scale: 1.05
+     *   Phase 1: Slide UP off the cover       → y: -110%, scale: 1.05    (sound: slide)
      *   Phase 2: Reset z-index to BEHIND      → paper back behind cover
-     *   Phase 3: Slide DOWN into slot         → y: 0%, scale: 1
+     *   Phase 3: Slide DOWN into slot         → y: 0%, scale: 1          (sound: slide + land)
      */
 
     const enterAnimation = useCallback(async () => {
@@ -116,10 +141,12 @@ export default function FolderLayout() {
         const upPos = -(h * 1.08);
 
         // Phase 1: Pull card up out of slot
+        playPaperLift();
         await animate(paperY, upPos, springConfig);
         // Phase 2: Z-index flip — card is now above cover
         setPaperOnTop(true);
         // Phase 3: Card drops back down ON TOP of cover
+        playPaperDrop();
         await animate(paperY, 0, springConfig);
     }, [paperY]);
 
@@ -128,10 +155,12 @@ export default function FolderLayout() {
         const upPos = -(h * 1.08);
 
         // Phase 1: Lift card up off the cover
+        playPaperLift();
         await animate(paperY, upPos, springConfig);
         // Phase 2: Z-index reset — card drops behind cover
         setPaperOnTop(false);
         // Phase 3: Card slides back down into its slot
+        playPaperDrop();
         await animate(paperY, 0, springConfig);
     }, [paperY]);
 
