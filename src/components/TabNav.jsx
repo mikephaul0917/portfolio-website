@@ -24,7 +24,7 @@ export default function TabNav({ activeTab, onTabChange, paperY }) {
     const negatedPaperY = useTransform(paperY, (y) => -y);
 
     return (
-        <nav className="flex pointer-events-none" style={{ gap: TAB_GAP }}>
+        <nav className="flex pointer-events-none" style={{ gap: `var(--folder-tab-gap, ${TAB_GAP})` }}>
             {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -33,7 +33,7 @@ export default function TabNav({ activeTab, onTabChange, paperY }) {
                         onClick={() => onTabChange(tab.id)}
                         style={{
                             y: isActive ? 0 : negatedPaperY,
-                            minWidth: '3.5rem',
+                            minWidth: 'var(--folder-tab-min-width, 3.5rem)',
                             paddingLeft: TAB_PAD_X,
                             paddingRight: TAB_PAD_X,
                             whiteSpace: 'nowrap',

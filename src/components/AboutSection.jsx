@@ -64,7 +64,7 @@ export default function AboutSection() {
                         <h3 className="font-[family-name:var(--font-handwritten)] text-xl sm:text-2xl text-gray-800">Hello!</h3>
                     </div>
 
-                    <div style={{ textWrap: 'pretty' }} className="flex flex-col gap-3 sm:gap-4 text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed">
+                    <div style={{ textWrap: 'pretty' }} className="about-copy flex flex-col gap-3 sm:gap-4 text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed">
                         <p>
                             Hi, and welcome to my portfolio! I built it from scratch to show what I can do :)
                         </p>

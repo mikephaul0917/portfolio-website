@@ -241,10 +241,109 @@ body {
   height: clamp(500px, 90svh, 1200px);
 }
 
-/* Tablet: reduce folder height to avoid the stretched look */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .folder-container {
-    height: clamp(480px, 70svh, 750px);
+/* Leave space above the folder for the tabs and below it for the footer. */
+.tablet-layout {
+  --folder-ratio: 1.55;
+  --folder-max-width: calc((100svh - 7rem) * var(--folder-ratio));
+  --folder-sheet-padding: 3.25rem clamp(1rem, 3vw, 2rem) 1.5rem;
+  --folder-sound-size: 44px;
+  --folder-title-size: clamp(1.5rem, 4.5cqw, 3.25rem);
+  --folder-photo-size: clamp(130px, min(32cqw, 56cqh), 340px);
+  min-height: 100svh;
+  justify-content: center;
+  padding: 3.5rem clamp(1rem, 3vw, 2.5rem) 1rem;
+}
+
+.tablet-layout .folder-paper {
+  inset-inline: clamp(1.25rem, 3.5vw, 2.25rem);
+}
+
+.tablet-layout .folder-tabs {
+  top: -2.75rem;
+}
+
+.tablet-layout .folder-tabs button,
+.tablet-layout .folder-close {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.tablet-layout .folder-cover {
+  flex-direction: row;
+  gap: clamp(1rem, 5vw, 4rem);
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.tablet-layout .folder-cover-title {
+  align-self: center;
+  margin: 0;
+}
+
+@media (min-width: 1536px) and (min-height: 600px) {
+  .folder-layout .folder-tabs {
+    --folder-tab-gap: 0.3em;
+    --folder-tab-min-width: 3.5em;
+    font-size: clamp(1.125rem, calc(0.625rem + 0.5vw), 1.5rem);
+    top: -1em;
+  }
+
+  .folder-layout .folder-tabs button {
+    font-size: inherit;
+    border-start-start-radius: 0.75em;
+    border-start-end-radius: 0.75em;
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 700px) {
+  .folder-layout {
+    --folder-ratio: 1.75;
+    --folder-max-width: min(112rem, calc((100svh - 9.5rem) * var(--folder-ratio)));
+    --folder-sheet-padding: 2.75rem 2rem 2rem;
+    --folder-title-size: clamp(2rem, 4.5cqw, 3.75rem);
+    --folder-photo-size: clamp(150px, min(32cqw, 52cqh), 440px);
+    --folder-stamp-size: clamp(7rem, min(9vw + 3rem, 24cqw, 38cqh), 20rem);
+    --folder-stamp-left: 6%;
+    --folder-stamp-bottom: 8%;
+    --folder-sound-size: 44px;
+    min-height: 100svh;
+    padding-block: 3.25rem;
+  }
+
+  .folder-layout .folder-cover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    justify-items: center;
+    column-gap: 2rem;
+    padding: clamp(1.25rem, 5vh, 4rem) clamp(3rem, 12%, 13rem);
+  }
+
+  .folder-layout .folder-cover-title {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 16%;
+    margin: 0;
+  }
+
+  .folder-layout .folder-cover-title > div {
+    padding: 0.65rem 1.1rem;
+  }
+
+  .folder-layout .folder-cover-photo {
+    grid-column: 2;
+  }
+
+  .folder-layout .sheet-scroll > * {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+
+  .folder-layout .about-copy {
+    max-width: 68ch;
+  }
+
+  .folder-layout footer {
+    font-size: 1rem;
   }
 }
 

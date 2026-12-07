@@ -366,7 +366,7 @@ export default function CoverFlap() {
     };
 
     return (
-        <div className="relative w-full h-full flex flex-col items-center justify-center gap-4 sm:gap-6 md:flex-row md:gap-16 p-4 sm:p-6 md:p-12 lg:p-16 overflow-hidden pointer-events-auto"
+        <div className="folder-cover relative w-full h-full flex flex-col items-center justify-center gap-4 sm:gap-6 md:flex-row md:gap-16 p-4 sm:p-6 md:p-12 lg:p-16 overflow-hidden pointer-events-auto"
             // Children size themselves from this box (cqw/cqh), so the cover scales with the folder
             style={{ containerType: 'size' }}
         >
@@ -377,16 +377,16 @@ export default function CoverFlap() {
                 aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
                 aria-pressed={muted}
                 className="absolute top-2 right-2 sm:top-3 sm:right-3 z-40 rounded-full bg-white/80 hover:bg-white text-gray-700 shadow-sm border border-black/10 flex items-center justify-center cursor-pointer"
-                style={{ width: 36, height: 36, fontSize: 18, lineHeight: 1 }}
+                style={{ width: 'var(--folder-sound-size, 36px)', height: 'var(--folder-sound-size, 36px)', fontSize: 18, lineHeight: 1 }}
             >
                 <SpeakerIcon on={!muted} size={18} />
             </button>
 
             {/* ── Title label (sticky-note style) ── */}
-            <div className="md:self-start md:mt-12 lg:mt-20 mb-4 md:mb-0">
+            <div className="folder-cover-title md:self-start md:mt-12 lg:mt-20 mb-4 md:mb-0">
                 <div className="bg-white/90 px-4 py-3 sm:px-5 sm:py-3 -rotate-2 shadow-md inline-block rounded-sm">
                     <h1 className="font-[family-name:var(--font-handwritten)] text-gray-800 whitespace-nowrap"
-                        style={{ fontSize: 'clamp(1.5rem, 3.6cqw, 5rem)' }}
+                        style={{ fontSize: 'var(--folder-title-size, clamp(1.5rem, 3.6cqw, 5rem))' }}
                     >
                         Mike Phaul's Stuff
                     </h1>
@@ -395,9 +395,9 @@ export default function CoverFlap() {
 
             {/* ── Polaroid photo with single tape ── */}
             <div
-                className="relative flex-shrink-0"
+                className="folder-cover-photo relative flex-shrink-0"
                 // --photo = photo edge length. Everything on the polaroid is a ratio of it.
-                style={{ '--photo': 'clamp(130px, min(26cqw, 52cqh), 640px)' }}
+                style={{ '--photo': 'var(--folder-photo-size, clamp(130px, min(26cqw, 52cqh), 640px))' }}
             >
                 {/* Tape strip — top center only */}
                 <div className="absolute left-1/2 -translate-x-1/2 bg-[#d4c5a9]/70 rounded-sm z-10 shadow-sm border border-[#c4b596]/30"
@@ -541,10 +541,10 @@ export default function CoverFlap() {
                 style={{
                     zIndex: 30,
                     mixBlendMode: 'multiply',
-                    left: 'clamp(12px, 6cqw, 220px)',
-                    bottom: 'clamp(12px, 8cqh, 180px)',
-                    width: 'clamp(110px, min(20cqw, 38cqh), 480px)',
-                    height: 'clamp(110px, min(20cqw, 38cqh), 480px)',
+                    left: 'var(--folder-stamp-left, clamp(12px, 6cqw, 220px))',
+                    bottom: 'var(--folder-stamp-bottom, clamp(12px, 8cqh, 180px))',
+                    width: 'var(--folder-stamp-size, clamp(110px, min(20cqw, 38cqh), 480px))',
+                    height: 'var(--folder-stamp-size, clamp(110px, min(20cqw, 38cqh), 480px))',
                 }}
             >
                 <Stamp />

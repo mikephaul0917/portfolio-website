@@ -205,7 +205,7 @@ export default function FolderLayout() {
     const paperZ = paperOnTop ? 'z-25' : 'z-10';
 
     return (
-        <div className="w-full mx-auto" style={{ maxWidth: folderMaxWidth }}>
+        <div className="w-full mx-auto" style={{ maxWidth: `var(--folder-max-width, ${folderMaxWidth})` }}>
 
 
             {/* ═══ FOLDER CONTAINER ═══
@@ -214,7 +214,7 @@ export default function FolderLayout() {
             <div
                 ref={containerRef}
                 className="relative -mt-[1px] w-full folder-container"
-                style={{ aspectRatio: `${FOLDER_RATIO} / 1`, height: 'auto', minHeight: 0 }}
+                style={{ aspectRatio: `var(--folder-ratio, ${FOLDER_RATIO}) / 1`, height: 'auto', minHeight: 0 }}
             >
 
                 <div
@@ -244,7 +244,7 @@ export default function FolderLayout() {
                      Starts at z-10 (behind cover). During enter, z flips to 25 (above cover).
                      The 3-phase animation: UP → z-flip → DOWN. */}
                 <motion.div
-                    className={`absolute inset-x-4 sm:inset-x-6 md:inset-x-8 lg:inset-x-10 ${paperZ}`}
+                    className={`folder-paper absolute inset-x-4 sm:inset-x-6 md:inset-x-8 lg:inset-x-10 ${paperZ}`}
                     style={{
                         top: '2px',
                         bottom: '8px',
@@ -255,7 +255,7 @@ export default function FolderLayout() {
                     }}
                 >
                     {/* Index Tabs - Integrated back into paper for perfect sync */}
-                    <div className="absolute -top-4 right-4 z-10 pointer-events-auto">
+                    <div className="folder-tabs absolute -top-4 right-4 z-10 pointer-events-auto">
                         <TabNav activeTab={activeTab} onTabChange={handleTabChange} paperY={paperY} />
                     </div>
 
@@ -266,7 +266,7 @@ export default function FolderLayout() {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.8 }}
                             onClick={() => handleTabChange(activeTab)}
-                            className="absolute -top-0 left-0 z-20 w-8 h-8 bg-red-400 text-white flex items-center justify-center shadow-lg hover:bg-red-500 transition-colors pointer-events-auto"
+                            className="folder-close absolute -top-0 left-0 z-20 w-8 h-8 bg-red-400 text-white flex items-center justify-center shadow-lg hover:bg-red-500 transition-colors pointer-events-auto"
                             style={{
                                 border: '2px solid rgba(0,0,0,0.1)',
                                 cursor: 'pointer'
@@ -290,7 +290,7 @@ export default function FolderLayout() {
                                         transformStyle: 'preserve-3d',
                                         transformOrigin: 'center bottom',
                                         backfaceVisibility: 'hidden',
-                                        padding: 'clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.75rem)',
+                                        padding: 'var(--folder-sheet-padding, clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.75rem))',
                                     }}
                                     variants={contentVariants}
                                     initial="enter"
