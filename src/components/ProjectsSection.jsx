@@ -33,6 +33,39 @@ const projects = [
         ],
     },
     {
+        title: 'Ramen Song Notes',
+        description: (
+            <>
+                Pair a Spotify song with a personal note, share it by link, or let
+                someone discover it by searching their name.{' '}
+                <a
+                    href="https://ramen-song-notes.onrender.com/index.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                        color: '#FB2C36',
+                        textDecoration: 'underline',
+                        textUnderlineOffset: '3px',
+                        fontWeight: 600,
+                    }}
+                >
+                    Try it now
+                </a>
+            </>
+        ),
+        techStack: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'MongoDB Atlas', 'Spotify Embed', 'Render'],
+        githubUrl: 'https://github.com/mikephaul0917/ramen',
+        liveUrl: 'https://ramen-song-notes.onrender.com/index.html', // Replace with your public Render URL
+        icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
+        images: [
+            'projects/ramen-notes1.png',
+            'projects/ramen-notes2.png',
+            'projects/ramen-notes3.png',
+            'projects/ramen-notes4.png',
+            'projects/ramen-notes5.png',
+        ],
+    },
+    {
         title: 'BahaBantay - Community Hazard Reporting App',
         description: 'A mobile app for reporting and tracking community hazards in Lucena City, such as flooding, potholes, broken streetlights, blocked drainage, and debris on the road. Residents file a report with a photo, hazard type, severity level, and exact location in under a minute. A home feed with search and filters shows what others have reported nearby, along with the rain outlook and distances, and a hazard map shows every report as a pin. Each report has a progress timeline from Reported to Verified, Responding, and Subsided, and a report is verified once enough residents confirm it. Admins can manage roles for officials and review reports that residents flag as false. Available in English and Filipino, with light and dark themes. 🌊',
         techStack: ['Flutter', 'Dart', 'Firebase', 'Google Maps API'], // e.g. 'Flutter', 'Dart', 'Firebase', 'Google Maps API'
