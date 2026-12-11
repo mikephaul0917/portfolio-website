@@ -73,6 +73,22 @@ const outsideCertifications = [
         logo: '/CERTIFICATIONS/forage/theforage_logo.jpg',
     },
     {
+        title: 'Azure Fundamentals',
+        category: 'Cloud Computing',
+        skills: 'Microsoft Azure, Cloud Computing, Cloud Infrastructure, Cloud Architecture, Virtualization',
+        date: 'Dec 2026',
+        image: '/CERTIFICATIONS/azure-fundamentals/azure.png',
+        logo: 'simplelearn.png',
+    },
+    {
+        title: 'Introduction to Cloud Security',
+        category: 'Cloud Computing',
+        skills: 'Cloud Security, Cybersecurity, Information Security, Identity and Access Management (IAM), Data Encryption, Network Security, Risk Assessment, Threat Detection, Vulnerability Management, Zero Trust Security, Security Compliance, Cloud Governance, Incident Response',
+        date: 'Dec 2026',
+        image: '/CERTIFICATIONS/intro-cloud-security/cloud-security.png',
+        logo: 'simplelearn.png',
+    },
+    {
         title: 'IT Customer Support Basics',
         category: 'IT Support',
         skills: 'Customer Service, Effective Communication, Remote Troubleshooting, Documentation and Reporting, Help Desk Concepts, Technical Problem Solving',
