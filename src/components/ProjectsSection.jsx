@@ -36,8 +36,9 @@ const projects = [
         title: 'Ramen Song Notes',
         description: (
             <>
-                Pair a Spotify song with a personal note, share it by link, or let
-                someone discover it by searching their name.{' '}
+                Like a warm bowl of ramen, the right song can make someone’s day a
+                little better. Pair a Spotify track with a personal note, then share
+                it by link or let someone find it by searching their name.{' '}
                 <a
                     href="https://ramen-song-notes.onrender.com/index.html"
                     target="_blank"
@@ -58,11 +59,10 @@ const projects = [
         liveUrl: 'https://ramen-song-notes.onrender.com/index.html', // Replace with your public Render URL
         icon: <FaLaptopCode style={{ fontSize: '1.75rem' }} />,
         images: [
-            'projects/ramen-notes1.png',
-            'projects/ramen-notes2.png',
-            'projects/ramen-notes3.png',
-            'projects/ramen-notes4.png',
-            'projects/ramen-notes5.png',
+            'projects/ramen-notes-browse.png',
+            'projects/ramen-notes-search-results.png',
+            'projects/ramen-notes-song-note.png',
+            'projects/ramen-notes-write.png',
         ],
     },
     {
