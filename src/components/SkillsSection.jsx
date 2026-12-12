@@ -89,6 +89,17 @@ const outsideCertifications = [
         logo: 'simplelearn.png',
     },
     {
+        title: 'AI Career Readiness Training',
+        category: 'AI Literacy',
+        skills: 'Artificial intelligence (AI), AI career readiness',
+        date: 'Dec 2026',
+        image: '/CERTIFICATIONS/ai-readiness/certificate_ai-career-readiness.png',
+        issuer: 'ASEAN Foundation',
+        logo: '/asean-digital-academy-vertical.png',
+        logoAlt: 'ASEAN Digital Academy',
+        logoFit: 'contain',
+    },
+    {
         title: 'IT Customer Support Basics',
         category: 'IT Support',
         skills: 'Customer Service, Effective Communication, Remote Troubleshooting, Documentation and Reporting, Help Desk Concepts, Technical Problem Solving',
@@ -202,10 +213,20 @@ function CertTimeline({ title, icon, items, onSelectImage }) {
                         {items.map((cert, index) => (
                             <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                 <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '9999px', background: '#3b82f6', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, flexShrink: 0, boxShadow: '0 2px 8px rgba(59,130,246,0.4)', zIndex: 1, overflow: 'hidden' }}>
-                                    {cert.logo === 'CodeCred' ? (
-                                        <p style={{ fontSize: '0.4rem' }}>CodeCred</p>
+                                    {cert.logo && cert.logo !== 'CodeCred' ? (
+                                        <img
+                                            src={cert.logo}
+                                            alt={cert.logoAlt ?? 'logo'}
+                                            title={cert.issuer}
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: cert.logoFit ?? 'cover',
+                                                backgroundColor: cert.logoFit === 'contain' ? '#fff' : undefined,
+                                            }}
+                                        />
                                     ) : (
-                                        <img src={cert.logo} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        <p style={{ fontSize: '0.4rem', textAlign: 'center' }}>{cert.issuer ?? cert.logo}</p>
                                     )}
                                 </div>
 
